@@ -73,9 +73,20 @@
         </div>
       </div>
 
-      <!-- Замените на фото интерьера: <img src="..." alt="Интерьер салона" loading="lazy"> -->
+      <!-- Карусель интерьера: фото в photos/salon (3:4), листается пальцем и мышкой -->
       <div class="hero-frame reveal">
-        <div class="hero-photo"></div>
+        <div class="hero-gallery" role="region" aria-roledescription="карусель" aria-label="Интерьер салона">
+          <ul class="hero-track" tabindex="0">
+            <li class="hero-slide"><img src="photos/salon/1.jpg" width="1086" height="1448" alt="Холл салона Halal Beauty с надписью beauty with barakah"></li>
+            <li class="hero-slide"><img src="photos/salon/2.jpg" width="1086" height="1448" alt="Кофе в фирменной чашке Halal Beauty"></li>
+            <li class="hero-slide"><img src="photos/salon/3.jpg" width="1086" height="1448" loading="lazy" alt="SPA-кабинет с хаммам-столом"></li>
+            <li class="hero-slide"><img src="photos/salon/4.jpg" width="1086" height="1448" loading="lazy" alt="Уголок с зеркалом и ароматами"></li>
+            <li class="hero-slide"><img src="photos/salon/5.jpg" width="1086" height="1448" loading="lazy" alt="Фирменные халаты и полотенца"></li>
+            <li class="hero-slide"><img src="photos/salon/6.jpg" width="1086" height="1448" loading="lazy" alt="Полка с зеркалом и сухоцветами"></li>
+            <li class="hero-slide"><img src="photos/salon/7.jpg" width="1086" height="1448" loading="lazy" alt="Кресла и розы в зоне ожидания"></li>
+          </ul>
+          <div class="hero-dots" aria-label="Выбор фото"></div>
+        </div>
 
         <aside class="hero-glass">
           <h2 data-c="work_days">Работаем ежедневно</h2>

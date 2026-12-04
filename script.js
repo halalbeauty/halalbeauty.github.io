@@ -100,6 +100,102 @@
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
 
+  /* ---------- Первый экран: карусель интерьера ----------
+     Лента на нативном scroll-snap: пальцем и тачпадом листается сама.
+     Скрипт добавляет: перетаскивание мышкой, точки, клавиши ←/→
+     и автопрокрутку раз в 5 с (пауза при наведении, касании и в скрытой вкладке). */
+  (function () {
+    var gal = document.querySelector('.hero-gallery');
+    if (!gal) return;
+    var track = gal.querySelector('.hero-track');
+    var slides = Array.prototype.slice.call(track.children);
+    var dotsBox = gal.querySelector('.hero-dots');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timer = null, hover = false, touchedAt = 0;
+
+    function maxScroll() { return track.scrollWidth - track.clientWidth; }
+    function step() { return slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth; }
+    function current() {
+      if (track.scrollLeft >= maxScroll() - 4) return slides.length - 1;
+      return Math.round(track.scrollLeft / step());
+    }
+    function go(i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: Math.min(slides[i].offsetLeft - slides[0].offsetLeft, maxScroll()) });
+    }
+
+    var dots = slides.map(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Фото ' + (i + 1) + ' из ' + slides.length);
+      b.addEventListener('click', function () { go(i); pause(); });
+      dotsBox.appendChild(b);
+      return b;
+    });
+
+    function sync() {
+      var c = current();
+      dots.forEach(function (d, k) {
+        if (k === c) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+      // соседнее фото грузим заранее
+      var n = slides[c + 1] || slides[c];
+      var img = n && n.querySelector('img');
+      if (img) img.loading = 'eager';
+    }
+    track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
+    window.addEventListener('resize', sync);
+
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); pause(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); pause(); }
+    });
+
+    // Перетаскивание мышкой (палец и тачпад листают нативно)
+    var drag = null;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, left: track.scrollLeft, moved: false };
+      track.classList.add('is-drag');
+      track.setPointerCapture(e.pointerId);
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 3) drag.moved = true;
+      track.scrollLeft = drag.left - dx;
+    });
+    function endDrag() {
+      if (!drag) return;
+      var dx = track.scrollLeft - drag.left;
+      var from = Math.round(drag.left / step());
+      drag = null;
+      track.classList.remove('is-drag');
+      // докручиваем до ближайшего фото в сторону движения
+      go(Math.abs(dx) > 40 ? from + (dx > 0 ? 1 : -1) : from);
+      pause();
+    }
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+
+    // Автопрокрутка
+    function pause() { touchedAt = Date.now(); }
+    function tick() {
+      if (still || hover || document.hidden || drag) return;
+      if (Date.now() - touchedAt < 8000) return;
+      if (track.scrollLeft >= maxScroll() - 4) go(0);
+      else go(current() + 1);
+    }
+    gal.addEventListener('mouseenter', function () { hover = true; });
+    gal.addEventListener('mouseleave', function () { hover = false; });
+    track.addEventListener('touchstart', pause, { passive: true });
+    track.addEventListener('wheel', pause, { passive: true });
+    if (!still) timer = setInterval(tick, 5000);
+
+    sync();
+  })();
+
   /* ---------- Категории услуг ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.cat-nav button'));
 
